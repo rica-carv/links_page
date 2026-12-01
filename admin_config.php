@@ -1,5 +1,5 @@
 <?php
-
+$eplug_admin = true;
 // Generated e107 Plugin Admin Area 
 
 require_once('../../class2.php');
@@ -10,13 +10,14 @@ if (!getperms('P'))
 	exit;
 }
 
-e107::lan('links_page',true,true);
-//$lan_file = e_PLUGIN."links_page/languages/".e_LANGUAGE.".php";
-//include_lan($lan_file);
-
+e107::lan('links_page', 'admin', true);
+/*
+var_dump (e_LANGUAGE);
+$lan_file = e_PLUGIN."links_page/languages/".e_LANGUAGE."/".e_LANGUAGE."_admin.php";
+require($lan_file);
+*/
 class links_page_adminArea extends e_admin_dispatcher
 {
-
 	protected $modes = array(	
 	
 		'cat'	=> array(
@@ -64,7 +65,6 @@ class links_page_adminArea extends e_admin_dispatcher
 				
 class links_page_cat_ui extends e_admin_ui
 {
-			
 		protected $pluginTitle		= LCLAN_PLUGIN_LAN_1;
 		protected $pluginName		= 'links_page';
 		protected $eventName		= 'links_page-links_page_cat'; // remove comment to enable event triggers in admin. 		
@@ -119,14 +119,12 @@ class links_page_cat_ui extends e_admin_ui
       'thclass' => 'center last', 'class' => 'center last', 'forced' => '1', 'readParms'=>'sort=1' ),
 		);		
 		protected $fieldpref = array('link_category_name', 'link_category_class', 'link_category_sef', 'link_category_datestamp');
-		
 	
 		public function init()
 		{
 			// Set drop-down values (if any). 
 	
 		}
-
 		
 		// ------- Customize Create --------
 
@@ -613,7 +611,7 @@ class links_submitted_form_ui extends e_admin_form_ui
 {
 
 }		
-		
+	
 new links_page_adminArea();
 
 require_once(e_ADMIN."auth.php");

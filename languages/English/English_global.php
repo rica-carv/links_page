@@ -163,7 +163,7 @@ define("LCLAN_ITEM_36", "go");
 //define("LCLAN_ITEM_37", "view all links");       //unused
 define("LCLAN_ITEM_38", "All Links");
 define("LCLAN_ITEM_39", "Rating");
-
+/*
 define("LCLAN_ADMINMENU_1", "Link Options");
 define("LCLAN_ADMINMENU_2", "Manage Link Categories");
 define("LCLAN_ADMINMENU_3", "Create Link Category");
@@ -172,8 +172,9 @@ define("LCLAN_ADMINMENU_5", "Create Link");
 define("LCLAN_ADMINMENU_6", "Options");
 //define("LCLAN_ADMINMENU_7", "Submitted Links");     //unused
 define("LCLAN_ADMINMENU_8", "Categories");
-
 define("LCLAN_ADMINMENU_10", "Your SEF URL already exists!");
+*/
+
 define("LCLAN_REFERER", "Refer");
 define("LCLAN_CREATED", "Created");
 define("LCLAN_HELP_1", "if enabled links are submitted directly, else a site admin needs to approve them");
