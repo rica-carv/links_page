@@ -133,14 +133,15 @@ class links_page_shortcodes extends e_shortcode
   function sc_link_main_heading($parm='')
 	{ 
     global $rowl;
-    return (!$rowl['total_links'] ? $rowl['link_category_name'] : "<a href='".e107::url('links_page', 'category', $rowl, 'full')."'>".$this->tp->toHTML($rowl['link_category_name'], TRUE)."</a>");
+/////    return (!$rowl['total_links'] ? $rowl['link_category_name'] : "<a href='".e107::url('links_page', 'category', $rowl)."'>".$this->tp->toHTML($rowl['link_category_name'], TRUE)."</a>");
+    return !$rowl['total_links'] ? $rowl['link_category_name'] : "<a href='".$this->sc_link_main_catlink()."'>".$this->tp->toHTML($rowl['link_category_name'], TRUE)."</a>";
   }
   
   function sc_link_main_desc($parm='')
 	{ 
     global $rowl;
                          
-    return (vartrue($this->plugPrefs['link_cat_desc'])? $this->tp->toHTML($rowl['link_category_description'], TRUE,'description') : "");
+    return vartrue($this->plugPrefs['link_cat_desc'])? $this->tp->toHTML($rowl['link_category_description'], TRUE,'description') : "";
   }
  
   function sc_link_main_number($parm='')
@@ -198,7 +199,8 @@ class links_page_shortcodes extends e_shortcode
   function sc_link_main_catlink($parm='')
 	{ 
     global $rowl;
- 		return e107::url('links_page', 'category', $rowl, 'full');
+
+ 		return e107::url('links_page', 'category', $rowl);
   }
  
   function sc_link_main_total($parm='')
@@ -392,7 +394,7 @@ class links_page_shortcodes extends e_shortcode
   function sc_link_cat_total($parm='')
 	{ 
     global $link_category_total;
-    return " (<span title='".(ADMIN ? LAN_LINKS_2 : LAN_LINKS_1)."' >".$link_category_total."</span>".(ADMIN ? "/<span title='".(ADMIN ? LAN_LINKS_1 : "" )."' >".$link_category_total."</span>" : "").") ";
+    return "<span title='".(ADMIN ? LAN_LINKS_2 : LAN_LINKS_1)."' >".$link_category_total."</span>".(ADMIN ? "/<span title='".(ADMIN ? LAN_LINKS_1 : "" )."' >".$link_category_total."</span>" : "");
   }
   
   function sc_link_refer_lan($parm='')

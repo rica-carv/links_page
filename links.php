@@ -578,8 +578,16 @@ function displayCategoryLinks($mode=''){
 	";
 
 	$link_table_string = "";
-	$link_total = $db2 -> count("links_page as l", "(*)", "WHERE l.link_class REGEXP '".e_CLASS_REGEXP."' ".$cat." ");
-  
+//	$link_total = $db2 -> count("links_page as l", "(*)", "WHERE l.link_class REGEXP '".e_CLASS_REGEXP."' ".$cat." ");
+
+	                  $qb = e107::getDb()->createQueryBuilder();
+		              $link_total = $qb->selectCount()
+		                  ->from('links_page')
+		                  ->where($qb->expr()->eq('link_category', intval($mode)))
+		                  ->andWhere($qb->expr()->regexp('link_class', e_CLASS_REGEXP))
+		                  ->fetchOne();
+//						  var_dump ($link_total);
+		    
 	if (!$db2->gen($qry)){
 		$navigator  = displayNavigator(); 
 		$navigator .= displaySortOrder();        
@@ -606,6 +614,7 @@ function displayCategoryLinks($mode=''){
 		if($mode)
 		{          
 			$link_category_total	= $link_total;
+//		  var_dump ($link_category_total);
 			$link_table_start		= $tp -> parseTemplate($template['list']['start'], TRUE, $link_shortcodes);
 			$link_table_end			= $tp -> parseTemplate($template['list']['end'], FALSE, $link_shortcodes);
 			$text = $link_table_start.$link_table_string.$link_table_end;
