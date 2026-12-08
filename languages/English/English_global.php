@@ -229,7 +229,7 @@ define("LAN_LINKS_22", "is");
 define("LAN_LINKS_23", "are");
 define("LAN_LINKS_24", "total in");
 define("LAN_LINKS_25", "show all links");
-define("LAN_LINKS_26", "Referrals");
+define("LAN_LINKS_26", "Visits");
 define("LAN_LINKS_27", "submit a link");
 define("LAN_LINKS_28", "Thank you");
 define("LAN_LINKS_29", "Your link has been saved and will be reviewed by a site administrator.");
