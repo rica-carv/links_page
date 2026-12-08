@@ -111,29 +111,36 @@ class linkclass
         define("e_PAGETITLE", $page);
     }
 
-    function parse_link_append($rowl)
-	{
-        global $tp;
-        if($this->plugPrefs['link_open_all'] && $this->plugPrefs['link_open_all'] == "5"){
-            $link_open_type = $rowl['link_open'];
-        }else{
-            $link_open_type = $this->plugPrefs['link_open_all'];
-        }
-
-        switch ($link_open_type) {
-            case 1:
-            $lappend = "<a class='linkspage_url' href='".$rowl['link_url']."' onclick=\"open_window('".e_PLUGIN_ABS."links_page/links.php?view.".$rowl['link_id']."','full');return false;\" >"; // Googlebot won't see it any other way.
-            break;
-            case 4:
-            $lappend = "<a class='linkspage_url' href='".$rowl['link_url']."' onclick=\"open_window('".e_PLUGIN_ABS."links_page/links.php?view.".$rowl['link_id']."');return false\">"; // Googlebot won't see it any other way.
-            break;
-            case 2:
-            case 3:
-            default:
-            $lappend = "<a class='linkspage_url' href='".$rowl['link_url']."' onclick=\"location.href='".e_PLUGIN_ABS."links_page/links.php?view.".$rowl['link_id']."';return false\" >";  // Googlebot won't see it any other way.
-        }
-        return $lappend;
+function parse_link_append($rowl)
+{
+    global $tp;
+    if($this->plugPrefs['link_open_all'] && $this->plugPrefs['link_open_all'] == "5"){
+        $link_open_type = $rowl['link_open'];
+    }else{
+        $link_open_type = $this->plugPrefs['link_open_all'];
     }
+
+    // URL que regista o clique na base de dados
+    $track_url = e_PLUGIN_ABS . "links_page/links.php?view." . intval($rowl['link_id']);
+    
+    // Envia o pedido de contagem em segundo plano sem impedir a navegação
+    $onclick = "onclick=\"if(navigator.sendBeacon){navigator.sendBeacon('".$track_url."');}\"";
+
+    switch ($link_open_type) {
+        case 1:
+        case 4:
+            // Abre num novo separador/janela de forma moderna e segura
+            $lappend = "<a class='linkspage_url' href='".$rowl['link_url']."' target='_blank' rel='noopener noreferrer' ".$onclick.">";
+            break;
+        case 2:
+        case 3:
+        default:
+            // Abre no mesmo separador
+            $lappend = "<a class='linkspage_url' href='".$rowl['link_url']."' ".$onclick.">";
+            break;
+    }
+    return $lappend;
+}
 
 
   function showLinkSort($mode='')

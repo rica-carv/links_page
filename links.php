@@ -93,6 +93,7 @@ if (isset($qs[0]) && $qs[0] == "view" && isset($qs[1]) && is_numeric($qs[1]))
 		//jsx_location($row['link_url']);
 		$url = $row['link_url']; 
 		e107::getRedirect()->go($url);
+		exit;
 	}
 }
 
@@ -552,124 +553,145 @@ function displaySortOrder($mode='')
 	return $text;
 }
 
-function displayCategoryLinks($mode=''){
+function displayCategoryLinks($mode = '')
+{
+    global $lc, $cobj, $rowl, $qs, $linkspage_pref, $from, $link_shortcodes, $link_category_total;
+    global $linkbutton_count, $LINK_APPEND;
 
-	global  $lc,  $cobj, $rowl, $qs, $linkspage_pref, $from, $link_shortcodes, $link_category_total;
-	global  $linkbutton_count,  $link_category_total,  $LINK_APPEND;
-
-  $db2      = e107::getDb('sql2');
-  $tp       = e107::getParser(); 
-  $mes      = e107::getMessage();
-  $template = e107::getTemplate('links_page', 'links_page');
+    $db       = e107::getDb();
+    $tp       = e107::getParser(); 
+    $mes      = e107::getMessage();
+    $template = e107::getTemplate('links_page', 'links_page');
  
-	$order			= $lc -> getOrder();
-	$number			= ($linkspage_pref["link_nextprev_number"] ?? "20");
-	$nextprevquery	= ($mode && $linkspage_pref["link_nextprev"] ? "LIMIT ".intval($from).",".intval($number) : "");
-	$cat			= ($mode ? " AND l.link_category='".intval($mode)."' " : "");
-	$qry			= "
-	SELECT l.*, lc.*, COUNT(c.comment_id) AS link_comment
-	FROM #links_page AS l
-	LEFT JOIN #links_page_cat AS lc ON lc.link_category_id = l.link_category
-	LEFT JOIN #comments as c ON c.comment_item_id=l.link_id AND comment_type='links_page'
-	WHERE l.link_active = 1 AND l.link_class REGEXP '".e_CLASS_REGEXP."' AND lc.link_category_class REGEXP '".e_CLASS_REGEXP."' ".$cat."
-	GROUP BY l.link_id
-	".$order."
-	".$nextprevquery."
-	";
+    $order  = $lc->getOrder();
+    $number = (int) ($linkspage_pref["link_nextprev_number"] ?? 20);
 
-	$link_table_string = "";
-//	$link_total = $db2 -> count("links_page as l", "(*)", "WHERE l.link_class REGEXP '".e_CLASS_REGEXP."' ".$cat." ");
+    // 1. Contagem total ($link_total) via QueryBuilder
+    $qbCount = $db->createQueryBuilder();
+    $qbCount->from('links_page', 'l')
+            ->where($qbCount->expr()->regexp('l.link_class', e_CLASS_REGEXP));
 
-	                  $qb = e107::getDb()->createQueryBuilder();
-		              $link_total = $qb->selectCount()
-		                  ->from('links_page')
-		                  ->where($qb->expr()->eq('link_category', intval($mode)))
-		                  ->andWhere($qb->expr()->regexp('link_class', e_CLASS_REGEXP))
-		                  ->fetchOne();
-//						  var_dump ($link_total);
-		    
-	if (!$db2->gen($qry)){
-		$navigator  = displayNavigator(); 
-		$navigator .= displaySortOrder();        
- 		$var = array(
-		'ERROR_MESSAGE' 		=> LAN_LINKS_34,
-		);
- 		$error = $tp->simpleParse($template['message']['error'],$var);
-		$text = $navigator.$error; 
-		e107::getRender()->tablerender(LCLAN_PAGETITLE_1, $text);
-	} else{              
-		$linkbutton_count = 0;
-		$list = $db2 -> rows();
-  	  foreach($list as $rowl) {
-			$linkbutton_count   = ($rowl['link_button']) ?  $linkbutton_count + 1 : $linkbutton_count;
-			if($mode){
-				$cat_name			= $rowl['link_category_name'];
-				$cat_desc			= $rowl['link_category_description'];
-				$LINK_APPEND		= $lc -> parse_link_append($rowl);
-				$link_table_string .= $tp -> parseTemplate($template['list']['item'], true, $link_shortcodes);
-			}else{
-				$arr[$rowl['link_category_id']][] = $rowl;
-			}
-		}  
-		if($mode)
-		{          
-			$link_category_total	= $link_total;
-//		  var_dump ($link_category_total);
-			$link_table_start		= $tp -> parseTemplate($template['list']['start'], TRUE, $link_shortcodes);
-			$link_table_end			= $tp -> parseTemplate($template['list']['end'], FALSE, $link_shortcodes);
-			$text = $link_table_start.$link_table_string.$link_table_end;
-/*---
-			$caption = LCLAN_ITEM_2." ".$cat_name." ".($cat_desc ? " <i>[".$cat_desc."]</i>" : "");
-			//number of links      
-			$caption .= " (<b title='".(ADMIN ? LAN_LINKS_2 : LAN_LINKS_1)."' >".$link_total."</b>".(ADMIN ? "/<b title='".(ADMIN ? LAN_LINKS_1 : "" )."' >".$link_total."</b>" : "").") ";
----*/
-      
-//---      $link_shortcodes->addVars(array($cat_name, $cat_desc, $link_total));
-			$caption			= $tp -> parseTemplate($template['list']['caption'], TRUE, $link_shortcodes);
+    if ($mode) {
+        $qbCount->andWhere('l.link_category', (int) $mode);
+    }
+
+    $link_total = $qbCount->count();
+
+    // 2. Query Principal via QueryBuilder
+    $qb = $db->createQueryBuilder();
+    $qb->select('l.*', 'lc.*')
+       ->selectAggregate('COUNT', 'c.comment_id', 'link_comment')
+       ->from('links_page', 'l')
+       ->leftJoin(
+           'links_page_cat',
+           'lc',
+           $qb->expr()->compareColumns('lc.link_category_id', 'l.link_category')
+       )
+       ->leftJoin(
+           'comments',
+           'c',
+           $qb->expr()->allOf(
+               $qb->expr()->compareColumns('c.comment_item_id', 'l.link_id'),
+               $qb->expr()->eq('c.comment_type', 'links_page')
+           )
+       )
+       ->where('l.link_active', 1)
+       ->andWhere($qb->expr()->regexp('l.link_class', e_CLASS_REGEXP))
+       ->andWhere($qb->expr()->regexp('lc.link_category_class', e_CLASS_REGEXP));
+
+    if ($mode) {
+        $qb->andWhere('l.link_category', (int) $mode);
+    }
+
+    $qb->groupBy('l.link_id');
+
+    // Ordenação ($order): remove "ORDER BY " se vier incluído e deixa o QueryBuilder validar
+    if (!empty($order)) {
+        $cleanOrder = trim(preg_replace('/^ORDER\s+BY\s+/i', '', $order));
+        if ($cleanOrder !== '') {
+            $qb->orderBy($cleanOrder);
+        }
+    }
+
+    // Paginação condicional ($nextprevquery)
+    if ($mode && !empty($linkspage_pref["link_nextprev"])) {
+        $qb->setFirstResult((int) $from)
+           ->setMaxResults($number);
+    }
+
+    $link_table_string = "";
+    $list = $qb->fetchAll();
+
+    // 3. Renderização (Erro ou Listagem)
+    if (empty($list)) {
+        $navigator  = displayNavigator(); 
+        $navigator .= displaySortOrder();        
+        $var = array(
+            'ERROR_MESSAGE' => LAN_LINKS_34,
+        );
+        $error = $tp->simpleParse($template['message']['error'], $var);
+        $text  = $navigator . $error; 
+        e107::getRender()->tablerender(LCLAN_PAGETITLE_1, $text);
+    } else {              
+        $linkbutton_count = 0;
+        $arr = array();
+
+        foreach ($list as $rowl) {
+            $linkbutton_count = ($rowl['link_button']) ? $linkbutton_count + 1 : $linkbutton_count;
+            if ($mode) {
+                $cat_name           = $rowl['link_category_name'];
+                $cat_desc           = $rowl['link_category_description'];
+                $LINK_APPEND        = $lc->parse_link_append($rowl);
+                $link_table_string .= $tp->parseTemplate($template['list']['item'], true, $link_shortcodes);
+            } else {
+                $arr[$rowl['link_category_id']][] = $rowl;
+            }
+        }  
+
+        if ($mode) {          
+            $link_category_total = $link_total;
+            $link_table_start    = $tp->parseTemplate($template['list']['start'], TRUE, $link_shortcodes);
+            $link_table_end      = $tp->parseTemplate($template['list']['end'], FALSE, $link_shortcodes);
+            $text                = $link_table_start . $link_table_string . $link_table_end;
+            $caption             = $tp->parseTemplate($template['list']['caption'], TRUE, $link_shortcodes);
      
-      $navigator  = displayNavigator('cat'); 
-      $navigator .= displaySortOrder('cat'); 
-      $text = $navigator.$text;      
-			if(is_numeric($mode))
-			{
-				$pagination = $lc->ShowNextPrev($from, $number, $link_total);
-        $text = $text.$pagination;
-			} 
-      e107::getRender()->tablerender($caption, $text); 
-		}
-		else
-		{        
-			$text = '';            
-			foreach($arr as $key => $value)
-			{
-				$link_table_string = "";
-				$linkbutton_count = 0;
-				$i=0;
-				for($i=0;$i<count($value);$i++)
-				{
-					$rowl				= $value[$i];
+            $navigator  = displayNavigator('cat'); 
+            $navigator .= displaySortOrder('cat'); 
+            $text       = $navigator . $text;      
 
-					$linkbutton_count   = ($rowl['link_button']) ?  $linkbutton_count + 1 : $linkbutton_count;
-					$cat_name			= $rowl['link_category_name'];
-					$cat_desc			= $rowl['link_category_description'];
-				 	$LINK_APPEND		= $lc -> parse_link_append($rowl);
-					$link_table_string .= $tp -> parseTemplate($template['list']['item'], FALSE, $link_shortcodes);
-				}
+            if (is_numeric($mode)) {
+                $pagination = $lc->ShowNextPrev($from, $number, $link_total);
+                $text       = $text . $pagination;
+            } 
+            e107::getRender()->tablerender($caption, $text); 
+        } else {        
+            $text = '';            
+            foreach ($arr as $key => $value) {
+                $link_table_string = "";
+                $linkbutton_count  = 0;
 
-				$link_category_total = count($value);
-				$link_table_caption 	= $tp -> parseTemplate($template['list']['caption'], FALSE, $link_shortcodes);
-				$link_table_start		= $tp -> parseTemplate($template['list']['start'], TRUE, $link_shortcodes);
-				$link_table_end			= $tp -> parseTemplate($template['list']['end'], FALSE, $link_shortcodes);
-				$text .= $link_table_start.$link_table_string.$link_table_end;
+                for ($i = 0; $i < count($value); $i++) {
+                    $rowl               = $value[$i];
+                    $linkbutton_count   = ($rowl['link_button']) ? $linkbutton_count + 1 : $linkbutton_count;
+                    $cat_name           = $rowl['link_category_name'];
+                    $cat_desc           = $rowl['link_category_description'];
+                    $LINK_APPEND        = $lc->parse_link_append($rowl);
+                    $link_table_string .= $tp->parseTemplate($template['list']['item'], FALSE, $link_shortcodes);
+                }
 
-			}
-      $navigator  = displayNavigator(); 
-      $navigator .= displaySortOrder(); 
-      $text = $navigator.$text;       
-		  e107::getRender()->tablerender($link_table_caption, $text);
-		}
-	}  
-	return;
+                $link_category_total = count($value);
+                $link_table_caption  = $tp->parseTemplate($template['list']['caption'], FALSE, $link_shortcodes);
+                $link_table_start    = $tp->parseTemplate($template['list']['start'], TRUE, $link_shortcodes);
+                $link_table_end      = $tp->parseTemplate($template['list']['end'], FALSE, $link_shortcodes);
+                $text               .= $link_table_start . $link_table_string . $link_table_end;
+            }
+            $navigator  = displayNavigator(); 
+            $navigator .= displaySortOrder(); 
+            $text       = $navigator . $text;       
+            e107::getRender()->tablerender($link_table_caption, $text);
+        }
+    }  
+    return;
 }
 
 require_once(FOOTERF);

@@ -239,30 +239,34 @@ class links_page_shortcodes extends e_shortcode
 
 // LINK_TABLE ------------------------------------------------
 
-  function sc_link_button($parm='')
-	{ 
+function sc_link_button($parm='')
+{ 
     global $rowl;
-//    $tp = e107::getParser();
     if(!$this->plugPrefs['link_icon']){
-    	return "";
+        return "";
     }    
-		$parms 		  = eHelper::scParams($parm);
-		$w 		     	= vartrue($parms['w']) ? $parms['w'] : $this->tp->thumbWidth(); // 190; // 160;
-		$h 			    = vartrue($parms['h']) ? $parms['h'] : $this->tp->thumbHeight(); // 130;	
-    $x          = vartrue($parms['x']) ? $parms['h'] : 0;
-    $crop       = vartrue($parms['crop']) ? $parms['crop'] : 1;    
-		$class 		  = varset($parms['class'],'');
-    $caption    = $this->tp->toAttribute($rowl['link_name']) ;
+    $parms      = eHelper::scParams($parm);
+    
+    // Passar w=0 e h=0 impede o e107 de cortar ou esticar a imagem no servidor
+    $w          = isset($parms['w']) ? $parms['w'] : 0; 
+    $h          = isset($parms['h']) ? $parms['h'] : 0; 
+    $x          = isset($parms['x']) ? $parms['x'] : 0;
+    $crop       = isset($parms['crop']) ? $parms['crop'] : 0;
+    
+    // Adicionamos uma classe específica para controlar o tamanho máximo sem distorcer
+    $class      = varset($parms['class'], 'img-responsive link-logo-safe');
+    $caption    = $this->tp->toAttribute($rowl['link_name']);
+    
     $att        = array('w'=>$w, 'h'=>$h, 'class'=>$class, 'alt'=>$caption, 'x'=>$x, 'crop'=>$crop);
 
     $LINK_BUTTON = "&nbsp;";
     if(vartrue($this->plugPrefs['link_icon'])){
-    	if ($rowl['link_button']) {                    
-         $LINK_BUTTON = $this->tp->toImage($rowl['link_button'],$att);
-    	}  
+        if ($rowl['link_button']) {                    
+            $LINK_BUTTON = $this->tp->toImage($rowl['link_button'], $att);
+        }  
     }
     return $LINK_BUTTON;
-  }
+}
 
   /* preparing for moving all APPENDS to templates or using button as link in template */
 	function sc_link_open($parm = '')
