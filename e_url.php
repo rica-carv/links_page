@@ -23,9 +23,9 @@ class links_page_url
 
     $config['comment'] = array(
 			// Matched against url, and if true, redirected to 'redirect' below.
-			'regex'    => '^links_page/links/comment/(.*)$',
+			'regex'    => '^links_page/comment/(.*)$',
 			// Used by e107::url(); to create a url from the db table.
-			'sef'      => 'links_page/links/comment/{link_id}',
+			'sef'      => 'links_page/comment/{link_id}',
 			// File-path of what to load when the regex returns true.
 			'redirect' => '{e_PLUGIN}links_page/links.php?comment.$1'
 		); 
@@ -55,14 +55,14 @@ class links_page_url
 			// Used by e107::url(); to create a url from the db table.
 			'sef'      => 'links_page/link-submitted',
 			// File-path of what to load when the regex returns true.
-			'redirect' => '{e_PLUGIN}links_page/links.php?s$1'
+			'redirect' => '{e_PLUGIN}links_page/links.php?s'
 		);
     
     $config['submit'] = array(
 			// Matched against url, and if true, redirected to 'redirect' below.
-			'regex'    => '^links_page/links/submit$',
+			'regex'    => '^links_page/submit$',
 			// Used by e107::url(); to create a url from the db table.
-			'sef'      => 'links_page/links/submit',
+			'sef'      => 'links_page/submit',
 			// File-path of what to load when the regex returns true.
 			'redirect' => '{e_PLUGIN}links_page/links.php?submit'
 		);
@@ -73,7 +73,7 @@ class links_page_url
     /* pages without ordering */
     $config['page2'] = array(
 			// Matched against url, and if true, redirected to 'redirect' below.
-			'regex'    => '^links_page/links/(.*)/(.*)$',
+			'regex'    => '^links_page/(.*)/(.*)$',
 			// File-path of what to load when the regex returns true.
 			'redirect' => '{e_PLUGIN}links_page/links.php?$1.$2'
 		);
@@ -81,7 +81,7 @@ class links_page_url
 
     $config['page1'] = array(
 		// Matched against url, and if true, redirected to 'redirect' below.
-		'regex'    => '^links_page/links/(.*)$',
+		'regex'    => '^links_page/(.*)$',
 		// Used by e107::url(); to create a url from the db table.   Not used
 		// 'sef'      => 'links_page/links/orderaheading',
 		// File-path of what to load when the regex returns true.
@@ -89,33 +89,33 @@ class links_page_url
 	 );                         
     $config['index'] = array(
 		// Matched against url, and if true, redirected to 'redirect' below.
-		'regex'    => '^links_page/links$',
+		'regex'    => '^links_page/?$',
 		// Used by e107::url(); to create a url from the db table.
-		'sef'      => 'links_page/links',
+		'sef'      => 'links_page',
 		// File-path of what to load when the regex returns true.
 		'redirect' => '{e_PLUGIN}links_page/links.php'
 	 );    
 
 		$config['base'] = array(
-			'sef'      => 'links_page/links/',
+			'sef'      => 'links_page/',
 		);
 		
 		$config['rated'] = array(
-			'sef'      => 'links_page/links/rated',
+			'sef'      => 'links_page/rated',
 		);
     $config['top'] = array(
-			'sef'      => 'links_page/links/top',
+			'sef'      => 'links_page/top',
 		);
     $config['alllinks'] = array(			// Used by e107::url(); to create a url from the db table.
-			'sef'      => 'links_page/links/all',
+			'sef'      => 'links_page/all',
 		);   
     
     $config['allcats'] = array(			// Matched against url, and if true, redirected to 'redirect' below.
-			'sef'      => 'links_page/links/cat',
+			'sef'      => 'links_page/cat',
 		);    
     $config['manage'] = array(
 			// Matched against url, and if true, redirected to 'redirect' below.
-			'sef'      => 'links_page/links/manage',
+			'sef'      => 'links_page/manage',
 		);
 
 
