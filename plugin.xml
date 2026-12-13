@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<e107Plugin name="Links" lan="LCLAN_PLUGIN_LAN_1" version="3.0.0b (reborn)" date="2025-03-17" compatibility="2.0" installRequired="true" >
-	<author name="e107 Inc./ Jimako / rica-carv" url="https://github.com/rica-carv/links_page" />
-	<summary lan="">Links Page For Displaying External Web Links</summary>
-	<description lan="">Links Page For Displaying External Web Links</description>
+<e107Plugin name="Links" lan="LCLAN_PLUGIN_LAN_1" version="3.1.0" date="2026-12-13" compatibility="2.3" installRequired="true" >
+	<author name="e107 Inc./ Jimako / rica-carv" url="https://github.com" />
+	<summary lan="LCLAN_PLUGIN_LAN_2">Links Page For Displaying External Web Links</summary>
+	<description lan="LCLAN_PLUGIN_LAN_2">Links Page For Displaying External Web Links</description>
 	<keywords>
 		<word>links</word>
 		<word>page</word>
@@ -10,16 +10,14 @@
 	<category>content</category>
 	<copyright>GPL+WTFPL</copyright>
 	<adminLinks>
-		<link url="admin_config.php" description="Configure Link Page Plugin" icon="images/linkspage_32.png" 
-    iconSmall="images/linkspage_16.png" primary="true" >LCLAN_PLUGIN_LAN_3</link>
+		<link url="admin_config.php" description="Configure Link Page Plugin" icon="images/linkspage_32.png" iconSmall="images/linkspage_16.png" primary="true" >LCLAN_PLUGIN_LAN_3</link>
 	</adminLinks>
 	<siteLinks>
-		<link url="links_page/links" perm="everyone"  sef="index" description="Links Page" >LCLAN_PAGETITLE_1</link>
+		<link url="links_page/links" perm="everyone" sef="index" description="Links Page" >LCLAN_PAGETITLE_1</link>
 	</siteLinks>
-  <mediaCategories>
-    <category type="image" sef="links-page-icons" perm="everyone" image='{e_PLUGIN}links_page/images/linkspage_icons.png'>Links Page Icons</category>
-    <category type="image" sef="links-page-images" perm="everyone" image='{e_PLUGIN}links_page/images/linkspage_images.png'>Links Page Images</category>
-  </mediaCategories>
+	<mediaCategories>
+		<category type="image" sef="linkspage" perm="everyone" image='{e_PLUGIN}links_page/images/linkspage_32.png'>Links Page</category>
+	</mediaCategories>
 	<pluginPrefs>
 		<pref name='link_page_categories'>1</pref>
 		<pref name='link_submit'>0</pref> 
@@ -29,7 +27,7 @@
 		<pref name='link_nextprev_number'>20</pref>
 		<pref name='link_comment'>0</pref>
 		<pref name='link_rating'>0</pref> 
- 		<pref name='link_display_navigator'>1</pref>     
+		<pref name='link_display_navigator'>1</pref>     
 		<pref name='link_navigator_frontpage'>1</pref>  
 		<pref name='link_navigator_submit'>1</pref>    
 		<pref name='link_navigator_manager'>1</pref>    
@@ -37,6 +35,7 @@
 		<pref name='link_navigator_rated'>1</pref>    
 		<pref name='link_navigator_allcat'>1</pref>    
 		<pref name='link_navigator_category'>1</pref>
+		<pref name='link_navigator_links'>1</pref>
 		<pref name='link_manager'>0</pref> 
 		<pref name='link_manager_class'></pref> 
 		<pref name='link_directpost'>0</pref> 
@@ -51,12 +50,13 @@
 		<pref name='link_cat_resize_value'>50</pref>         
 		<pref name='link_icon'>1</pref>
 		<pref name='link_referal'>1</pref>
+		<pref name='link_url'>1</pref>
 		<pref name='link_desc'>1</pref>    
 		<pref name='link_sort'>order</pref>
 		<pref name='link_order'>ASC</pref>
 		<pref name='link_open_all'>5</pref>    
 		<pref name='link_resize_value'>100</pref>
- 		<pref name='link_refer_minimum'></pref>
+		<pref name='link_refer_minimum'></pref>
 		<pref name='link_rating_minimum'></pref>        
 		<pref name='link_menu_caption'>Link menu</pref>   
 		<pref name='link_menu_navigator_frontpage'>1</pref>

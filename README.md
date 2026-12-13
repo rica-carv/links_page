@@ -1,4 +1,11 @@
-#Links page plugin for e107 V2
+# Links page plugin for e107 V2
+
+13.12.2026 Version 3.1.0
+- Updated database routines to e107 v2.3+ standards (`e107::getDb()` and strict `QueryBuilder`)
+- Removed `global` variables from frontend and menu shortcodes in favor of `$this->var` / `$sc->setVars()`
+- Removed obsolete legacy files (`frmediaman/`, `languages/eversion/`, `admin_vupdate.php`, `e_update.php`)
+- Fixed category SEF validation table name (`links_page_cat`) and active link counting
+- PHP 8.2+ compatibility updates
 
 17.3.2025 Version 3.0.0b (reborn)
 - Changed to some E107 V2.3 plugins standards...
@@ -26,7 +33,3 @@
 22.2.2016 Version 2.1.0 Stable version
 
 Thanks Norwayman for help with testing 
-
-
-
-
