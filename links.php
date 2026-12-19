@@ -608,39 +608,30 @@ class links_page_front
 	}
 	private function displayCategoryLinks($mode = '')
 	{
+		$catId  = is_numeric($mode) ? (int) $mode : 0;
 		$number = (int) ($this->prefs['link_nextprev_number'] ?? 20);
+
 		$qbCount = $this->db->createQueryBuilder();
 		$qbCount->from('links_page', 'l')
 			->where('l.link_active', 1)
 			->andWhere($qbCount->expr()->regexp('l.link_class', e_CLASS_REGEXP));
-		if ($mode) {
-			$qbCount->andWhere('l.link_category', (int) $mode);
+
+		if ($catId > 0)
+		{
+			$qbCount->andWhere('l.link_category', $catId);
 		}
+
 		$link_total = $qbCount->count();
+
 		$qb = $this->db->createQueryBuilder();
 		$qb->select(
-			'l.link_id',
-			'l.link_name',
-			'l.link_url',
-			'l.link_description',
-			'l.link_button',
-			'l.link_category',
-			'l.link_order',
-			'l.link_refer',
-			'l.link_open',
-			'l.link_class',
-			'l.link_datestamp',
-			'l.link_author',
-			'l.link_active',
-			'lc.link_category_id',
-			'lc.link_category_name',
-			'lc.link_category_description',
-			'lc.link_category_icon',
-			'lc.link_category_order',
-			'lc.link_category_class',
-			'lc.link_category_datestamp',
-			'lc.link_category_sef'
-		)
+				'l.link_id', 'l.link_name', 'l.link_url', 'l.link_description', 'l.link_button',
+				'l.link_category', 'l.link_order', 'l.link_refer', 'l.link_open', 'l.link_class',
+				'l.link_datestamp', 'l.link_author', 'l.link_active',
+				'lc.link_category_id', 'lc.link_category_name', 'lc.link_category_description',
+				'lc.link_category_icon', 'lc.link_category_order', 'lc.link_category_class',
+				'lc.link_category_datestamp', 'lc.link_category_sef'
+			)
 			->selectAggregate('COUNT', 'c.comment_id', 'link_comment')
 			->from('links_page', 'l')
 			->leftJoin('links_page_cat', 'lc', $qb->expr()->compareColumns('lc.link_category_id', 'l.link_category'))
@@ -655,73 +646,86 @@ class links_page_front
 			->where('l.link_active', 1)
 			->andWhere($qb->expr()->regexp('l.link_class', e_CLASS_REGEXP))
 			->andWhere($qb->expr()->regexp('lc.link_category_class', e_CLASS_REGEXP));
-		if ($mode) {
-			$qb->andWhere('l.link_category', (int) $mode);
+
+		if ($catId > 0)
+		{
+			$qb->andWhere('l.link_category', $catId);
 		}
+
 		$qb->groupBy('l.link_id');
-		foreach ($this->lc->getOrderArray() as $col => $dir) {
+
+		foreach ($this->lc->getOrderArray() as $col => $dir)
+		{
 			$qb->orderBy($col, $dir);
 		}
-		if ($mode && !empty($this->prefs['link_nextprev'])) {
+
+		if ($catId > 0 && !empty($this->prefs['link_nextprev']))
+		{
 			$qb->setFirstResult((int) $this->from)
 				->setMaxResults($number);
 		}
+
 		$list = $qb->fetchAll();
-		if (empty($list)) {
-			$navigator  = $this->displayNavigator();
-			$navigator .= $this->displaySortOrder();
-			$error      = $this->tp->simpleParse($this->template['message']['error'], array('ERROR_MESSAGE' => LAN_LINKS_34));
-			e107::getRender()->tablerender(LCLAN_PAGETITLE_1, $navigator . $error);
+
+		$navMode    = $catId > 0 ? 'cat' : '';
+		$navigator  = $this->displayNavigator($navMode);
+		$navigator .= $this->displaySortOrder($navMode);
+
+		$pageCaption = ($this->template['page_caption'] ?? LCLAN_PAGETITLE_1);
+
+		if (empty($list))
+		{
+			$error = $this->tp->simpleParse($this->template['message']['error'], array('ERROR_MESSAGE' => LAN_LINKS_34));
+			e107::getRender()->tablerender($this->tp->parseTemplate($pageCaption, true, $this->sc), $navigator . $error);
 			return;
 		}
-		if ($mode) {
+
+		// Agrupa sempre por categoria (1 grupo se $catId > 0, N grupos se mostrar todas)
+		$grouped = array();
+		foreach ($list as $rowl)
+		{
+			$grouped[$rowl['link_category_id']][] = $rowl;
+		}
+
+		$text        = '';
+
+		foreach ($grouped as $catLinks)
+		{
 			$link_table_string = '';
-			$firstRow          = $list[0];
-			foreach ($list as $rowl) {
+			foreach ($catLinks as $rowl)
+			{
 				$rowl['LINK_APPEND'] = $this->lc->parse_link_append($rowl);
 				$this->sc->setVars($rowl);
 				$link_table_string .= $this->tp->parseTemplate($this->template['list']['item'], true, $this->sc);
 			}
-			$firstRow['link_category_total'] = $link_total;
+
+			$firstRow = $catLinks[0];
+			$firstRow['link_category_total'] = $catId > 0 ? $link_total : count($catLinks);
 			$this->sc->setVars($firstRow);
-			$link_table_start = $this->tp->parseTemplate($this->template['list']['start'], true, $this->sc);
-			$link_table_end   = $this->tp->parseTemplate($this->template['list']['end'], false, $this->sc);
-			$text             = $link_table_start . $link_table_string . $link_table_end;
-			$caption          = $this->tp->parseTemplate($this->template['list']['caption'], true, $this->sc);
-			$navigator  = $this->displayNavigator('cat');
-			$navigator .= $this->displaySortOrder('cat');
-			$text       = $navigator . $text;
-			if (is_numeric($mode)) {
-				$text .= $this->lc->ShowNextPrev($this->from, $number, $link_total);
+
+			$catCaption = $this->tp->parseTemplate($this->template['list']['caption'], true, $this->sc);
+			$boxContent = $this->tp->parseTemplate($this->template['list']['start'] . $link_table_string . $this->template['list']['end'], true, $this->sc);
+
+			if ($catId > 0)
+			{
+				$pageCaption = $catCaption;
+				$text       .= $boxContent . $this->lc->ShowNextPrev($this->from, $number, $link_total);
 			}
-			e107::getRender()->tablerender($caption, $text);
-		} else {
-			$arr = array();
-			foreach ($list as $rowl) {
-				$arr[$rowl['link_category_id']][] = $rowl;
+			else
+			{
+				$text .= e107::getRender()->tablerender($catCaption, $boxContent, 'links_page', true) . '<br />';
 			}
-			$text               = '';
-			$link_table_caption = LCLAN_PAGETITLE_1;
-			foreach ($arr as $value) {
-				$link_table_string = '';
-				$firstRow          = $value[0];
-				foreach ($value as $rowl) {
-					$rowl['LINK_APPEND'] = $this->lc->parse_link_append($rowl);
-					$this->sc->setVars($rowl);
-					$link_table_string .= $this->tp->parseTemplate($this->template['list']['item'], false, $this->sc);
-				}
-				$firstRow['link_category_total'] = count($value);
-				$this->sc->setVars($firstRow);
-				$link_table_caption = $this->tp->parseTemplate($this->template['list']['caption'], false, $this->sc);
-				$link_table_start   = $this->tp->parseTemplate($this->template['list']['start'], true, $this->sc);
-				$link_table_end     = $this->tp->parseTemplate($this->template['list']['end'], false, $this->sc);
-				$text              .= $link_table_start . $link_table_string . $link_table_end;
-			}
-			$navigator  = $this->displayNavigator();
-			$navigator .= $this->displaySortOrder();
-			e107::getRender()->tablerender($link_table_caption, $navigator . $text);
 		}
+
+		if ($catId === 0)
+		{
+			$pageCaption = $this->tp->parseTemplate($pageCaption, true, $this->sc);
+		}
+
+		e107::getRender()->tablerender($pageCaption, $navigator . $text);
+
 	}
+
 }
 $linksFront = new links_page_front();
 $linksFront->init();

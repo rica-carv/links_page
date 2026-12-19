@@ -17,7 +17,8 @@ $sc_style['LINK_PAGE_URL']['post'] = "</span>";
 $sc_style['LINK_DESC']['pre'] = "<span class='smalltext'>";
 $sc_style['LINK_DESC']['post'] = "</span>";
 */
- 
+$LINKS_PAGE_TEMPLATE['page_caption'] = "{LAN=LCLAN_PAGETITLE_1}";
+
 $LINKS_PAGE_WRAPPER['list']['start']['LINK_CAT_DESC'] = "<br /><span class='smalltext'><i>{---}</i></span>";
 $LINKS_PAGE_WRAPPER['LINK_PAGE_URL'] = $LINKS_PAGE_WRAPPER['LINK_DESC'] = "<span class='smalltext'>{---}</span>";
  
