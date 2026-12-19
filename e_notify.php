@@ -36,5 +36,4 @@ class links_page_notify extends notify // plugin-folder + '_notify'
 		}
     $this->send('linksub', NT_LAN_LP_3, $message);
 	}
-	
 }
