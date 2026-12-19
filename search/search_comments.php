@@ -17,5 +17,3 @@ function com_search_links_page($row) {
 	$res['detail'] = LAN_SEARCH_7."<a href='user.php?id.".$user[1]."'>".$user[2]."</a>".LAN_SEARCH_8.$datestamp;
 	return $res;
 }
-
-?>

@@ -65,5 +65,3 @@ if(!e_QUERY){
 		}
 }
 $ns -> tablerender(LAN_ADMIN_HELP_0, $text);
-
-?>

@@ -37,5 +37,3 @@ SELECT l.*,c.*
 FROM #links_page as l
 LEFT JOIN #links_page_cat AS c ON l.link_category = c.link_category_id
 WHERE l.link_id='{NID}' AND l.link_class REGEXP '".e_CLASS_REGEXP."' AND c.link_category_class REGEXP '".e_CLASS_REGEXP."' ";
-
-?>

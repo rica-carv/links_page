@@ -118,4 +118,3 @@ class links_page_setup
 	}
 	
 }
-?>
