@@ -23,9 +23,10 @@ $LINKS_PAGE_WRAPPER['list']['start']['LINK_CAT_DESC'] = "<br /><span class='smal
 $LINKS_PAGE_WRAPPER['LINK_PAGE_URL'] = $LINKS_PAGE_WRAPPER['LINK_DESC'] = "<span class='smalltext'>{---}</span>";
  
 // ##### NEXT PREV -------------------------------------------------------------
+/*
 $LINKS_PAGE_TEMPLATE['nextprev'] = 
  "<div class='nextprev'>{LINK_NEXTPREV}</div>";
-
+*/
 /* 
 $sc_style['LINK_CATMENU']['pre'] = "<td style='text-align:left;'>";
 $sc_style['LINK_CATMENU']['post'] = "</td>";
@@ -96,7 +97,7 @@ $LINKS_PAGE_TEMPLATE['list']['item'] = '
       <div class="row" >
        <div class="col-md-1 col-xs-2">{LINK_BUTTON: x=1&w=32&h=32&crop=1&class=linkspage_button img-responsive}</div>
        <div class="col-md-7 col-xs-10">
-          {LINK_NEW} {LINK_APPEND} {LINK_NAME} </a><br />
+          {LINK_NEW} {LINK_NAME} <br />
           {LINK_PAGE_URL=link}
 	        {LINK_DESC}</div>
        <div class="hidden-sm col-xs-6 visible-xs">{LINK_RATING_LAN}</div>   
@@ -213,7 +214,7 @@ $LINKS_PAGE_TEMPLATE['rate']['start'] = '
 $LINKS_PAGE_TEMPLATE['rate']['item'] = '
 <div class="row" >    
   <div class="col-sm-2 col-xs-6">{LINK_BUTTON: x=1&w=32&h=32&crop=1&class=linkspage_button img-responsive}</div>   
-  <div class="col-sm-8 col-xs-6">{LINK_RATED_APPEND} {LINK_RATED_NAME}
+  <div class="col-sm-8 col-xs-6"> {LINK_RATED_NAME}
     <br> 	
   {LINK_RATED_URL}
 	{LINK_RATED_CATEGORY}

@@ -8,6 +8,7 @@ class links_page_shortcodes extends e_shortcode
 	private $plugPrefs = array();
 	private $tp;
 	private $sql;
+	private $navShown = false;
 
 	public function __construct()
 	{
@@ -66,12 +67,12 @@ class links_page_shortcodes extends e_shortcode
 	{
 		return $this->var['LINK_SORTORDER'] ?? '';
 	}
-
+/*
 	public function sc_link_nextprev($parm = '')
 	{
 		return $this->var['LINK_NEXTPREV'] ?? '';
 	}
-
+*/
 	// PERSONAL MANAGER ------------------------------------------------
 	public function sc_link_manage_icon($parm = '')
 	{
@@ -240,14 +241,20 @@ class links_page_shortcodes extends e_shortcode
 		return !empty($this->plugPrefs['link_icon']) ? 2 : 1;
 	}
 
+/*
 	public function sc_link_append($parm = '')
 	{
 		return $this->var['LINK_APPEND'] ?? '';
 	}
-
+*/
 	public function sc_link_name($parm = '')
 	{
-		return $this->tp->toHTML($this->var['link_name'] ?? '', true);
+		$name = $this->tp->toHTML($this->var['link_name'] ?? '', true);
+		if ($parm === 'text' || empty($this->var['LINK_APPEND']))
+		{
+			return $name;
+		}
+		return $this->var['LINK_APPEND'] . $name . '</a>';
 	}
 
 	public function sc_link_page_url($parm = '')
@@ -277,24 +284,33 @@ class links_page_shortcodes extends e_shortcode
 		$allrefer    = (int) ($this->var['allrefer'] ?? 0);
 		$links_total = (int) ($this->var['links_total'] ?? 0);
 
-		return LAN_LINKS_21 . ' '
-			. ($allrefer === 1 ? LAN_LINKS_22 : LAN_LINKS_23) . ' '
-			. $allrefer . ' '
-			. ($allrefer === 1 ? LCLAN_OPT_17 : LAN_LINKS_26) . ' '
-			. LAN_LINKS_24 . ' '
-			. $links_total . ' '
-			. ($links_total === 1 ? LAN_LINKS_MANAGER_1 : LAN_LINKS_18);
+		if (($allrefer == 0) || ($links_total == 0)) {
+			return '';
+		}
+
+		return $this->tp->lanVars(
+			$this->tp->toHTML(LAN_LINKS_21_NEW, true),
+			array(
+				'x' => $allrefer,
+				'y' => lcfirst($allrefer === 1 ? LCLAN_OPT_17 : LAN_LINKS_26),
+				'z' => $links_total,
+				'w' => lcfirst($links_total === 1 ? LAN_LINKS_MANAGER_1 : LAN_LINKS_18),
+			)
+		);
 	}
 
 	public function sc_link_comment($parm = '')
 	{
-		if (empty($this->plugPrefs['link_comment'])) {
+		if (empty($this->plugPrefs['link_comment']))
+		{
 			return '';
 		}
 		$commentUrl = e107::url('links_page', 'comment', $this->var, 'full');
 		$count      = (int) ($this->var['link_comment'] ?? 0);
-		return "" . $count . '';
+
+		return '<a href="' . $commentUrl . '">' . $count . '</a>';
 	}
+
 	public function sc_link_desc($parm = '')
 	{
 		return !empty($this->plugPrefs['link_desc'])
@@ -328,9 +344,19 @@ class links_page_shortcodes extends e_shortcode
 	public function sc_link_cat_total($parm = '')
 	{
 		$total = (int) ($this->var['link_category_total'] ?? 0);
-		return "" . $total . ''
-			. (ADMIN ? "/" . $total . '' : '');
+		
+		if ($total == 0) {
+			return '';
+		}
+		$out = '';
+		if (ADMIN)
+		{
+		$out = '<span title="' . LAN_LINKS_2 . '">' . $total . ' ' . LAN_LINKS_2 . '</span> / ';
+		}
+		$out .= '<span title="' . LAN_LINKS_1 . '">' . $total . ' ' . LAN_LINKS_1 . '</span>';
+		return $out;
 	}
+
 	public function sc_link_refer_lan($parm = '')
 	{
 		return !empty($this->plugPrefs['link_referal']) ? LAN_LINKS_26 : '';
@@ -345,7 +371,21 @@ class links_page_shortcodes extends e_shortcode
 	}
 	public function sc_navigator($parm = '')
 	{
-		return function_exists('displayNavigator') ? displayNavigator('') : '';
+		if ($this->navShown)
+		{
+			return '';
+		}
+		$this->navShown = true;
+
+		$template = e107::getTemplate('links_page', 'links_page');
+		$text1    = !empty($this->plugPrefs['link_display_navigator'])
+			? $this->tp->parseTemplate($template['navigator'] ?? '', false, $this)
+			: '';
+		$text2    = !empty($this->plugPrefs['link_navigator_allcat'])
+			? $this->tp->parseTemplate($template['categories']['navigator'] ?? '', false, $this)
+			: '';
+
+		return $text1 . $text2;
 	}
 	// LINK_RATED_TABLE ------------------------------------------------
 	public function sc_link_rated_rating($parm = '')
@@ -357,21 +397,32 @@ class links_page_shortcodes extends e_shortcode
 		$options = array('label' => ' ', 'template' => 'RATE|VOTES|STATUS');
 		return $frm->rate('links_page', (int) ($this->var['link_id'] ?? 0), $options);
 	}
+/*
 	public function sc_link_rated_append($parm = '')
 	{
 		return $this->var['LINK_RATED_APPEND'] ?? '';
 	}
+	*/
 	public function sc_link_rated_category($parm = '')
 	{
-		if (!empty($this->var['hide_rated_category'])) {
+		if (!empty($this->var['hide_rated_category']))
+		{
 			return '';
 		}
-		$url = e107::url('links_page', 'category', $this->var);
-		return "" . $this->tp->toHTML($this->var['link_category_name'] ?? '', true) . '';
+		$url  = e107::url('links_page', 'category', $this->var);
+		$name = $this->tp->toHTML($this->var['link_category_name'] ?? '', true);
+
+		return '<a href="' . $url . '">' . $name . '</a>';
 	}
+
 	public function sc_link_rated_name($parm = '')
 	{
-		return $this->tp->toHTML($this->var['link_name'] ?? '', true);
+		$name = $this->tp->toHTML($this->var['link_name'] ?? '', true);
+		if ($parm === 'text' || empty($this->var['LINK_RATED_APPEND']))
+		{
+			return $name;
+		}
+		return $this->var['LINK_RATED_APPEND'] . $name . '</a>';
 	}
 	public function sc_link_rated_url($parm = '')
 	{
@@ -418,6 +469,6 @@ class links_page_shortcodes extends e_shortcode
 	}
 	public function sc_link_back_to_category_list($parm = '')
 	{
-		return "<a class='btn btn-default btn-xs btn-mini' href='" . e107::url('links_page', 'index') . "'>" . LAN_LINKS_49 . '';
+		return "<a class='btn btn-default btn-xs btn-mini' href='" . e107::url('links_page', 'index') . "'>" . LAN_LINKS_49 . '</a>';
 	}
 }
