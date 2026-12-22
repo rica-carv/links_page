@@ -108,7 +108,7 @@ define("LCLAN_OPT_82", "navegador");
 define("LCLAN_OPT_83", "categorias");
 define("LCLAN_OPT_84", "lista dos mais recentes");
 define("LCLAN_OPT_85", "título do menu");
-define("LCLAN_OPT_86", "menu link");
+define("LCLAN_OPT_86", "menu de hiperligações");
 define("LCLAN_OPT_87", "mostrar quantidade de hiperligações");
                             define("LCLAN_OPT_88", "Hiperligações recentes");
 

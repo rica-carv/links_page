@@ -29,7 +29,7 @@ class plugin_links_page_menu_shortcodes extends e_shortcode
 	public function sc_link_menu_navigator($parm = '')
 	{
 		$mains = array();
-		$cap   = !empty($this->plugPrefs['link_menu_navigator_caption']) ? $this->plugPrefs['link_menu_navigator_caption'] : LCLAN_OPT_82;
+		$cap   = ucfirst(!empty($this->plugPrefs['link_menu_navigator_caption']) ? $this->plugPrefs['link_menu_navigator_caption'] : LCLAN_OPT_82);
 
 		if (!empty($this->plugPrefs['link_menu_navigator_frontpage']))
 		{
@@ -68,7 +68,7 @@ class plugin_links_page_menu_shortcodes extends e_shortcode
 		if (($this->plugPrefs['link_menu_navigator_rendertype'] ?? '0') == '1')
 		{
 			$options['other'] = "style='width:100%;' onchange=\"if(this.options[this.selectedIndex].value != ''){ return document.location=this.options[this.selectedIndex].value; }\" ";
-			return $this->rs->select('navigator', $mains, false, $options, $cap) . '<br />';
+			return $this->rs->select('navigator', $mains, false, $options, $cap);
 		}
 
 		$text = $cap . '<br />';
@@ -76,7 +76,7 @@ class plugin_links_page_menu_shortcodes extends e_shortcode
 		{
 			$text .= $this->bullet . " <a href='" . $url . "'>" . $label . '</a><br />';
 		}
-		return $text . '<br />';
+//		return $text . '<br />';
 	}
 
 public function sc_link_menu_categories($parm = '')
@@ -88,7 +88,7 @@ public function sc_link_menu_categories($parm = '')
 
 		$mains  = array();
 		$mainst = '';
-		$cap    = !empty($this->plugPrefs['link_menu_category_caption']) ? $this->plugPrefs['link_menu_category_caption'] : LAN_LINKS_19;
+		$cap    = ucfirst(!empty($this->plugPrefs['link_menu_category_caption']) ? $this->plugPrefs['link_menu_category_caption'] : LAN_LINKS_19);
 
 		$qb = $this->sql->createQueryBuilder();
 		$qb->select('c.link_category_id', 'c.link_category_name', 'c.link_category_sef')
@@ -131,7 +131,7 @@ public function sc_link_menu_categories($parm = '')
 		if (($this->plugPrefs['link_menu_category_rendertype'] ?? '0') == '1')
 		{
 			$options['other'] = "style='width:100%;' onchange=\"if(this.options[this.selectedIndex].value != ''){ return document.location=this.options[this.selectedIndex].value; }\" ";
-			return $this->rs->select('category_nav', $mains, false, $options, $cap) . '<br />';
+			return $this->rs->select('category_nav', $mains, false, $options, $cap);
 		}
 
 		return $cap . '<br />' . $mainst;
