@@ -29,7 +29,7 @@ if(!e_QUERY){
 	$text = LAN_ADMIN_HELP_1;
 }else{
 	if(e_QUERY){
-		$qs = explode("&amp;", e_QUERY);
+		$qs = explode("&", str_replace("&amp;", "&", e_QUERY));
 	}
 
 	//##### LINK --------------------------------------------------
@@ -50,6 +50,10 @@ if(!e_QUERY){
 			$text = LAN_ADMIN_HELP_10;
 
 	//##### SUBMITTED --------------------------------------------------
+		}elseif($qs[0] == "mode=submitted" && $qs[1] == "action=list" ){
+			$text = LAN_ADMIN_HELP_5;
+		}elseif($qs[0] == "mode=submitted" && $qs[1] == "action=edit" ){
+			$text = LAN_ADMIN_HELP_10;
 		}elseif($qs[0] == "sn" && !isset($qs[1]) ){
 			$text = LAN_ADMIN_HELP_5;
 
@@ -62,6 +66,8 @@ if(!e_QUERY){
 			$text = LAN_ADMIN_HELP_2;
 		}elseif($qs[0] == "mode=cat"  && $qs[1] == "action=list"  ){
 			$text = LAN_ADMIN_HELP_1.LAN_ADMIN_HELP_7;
+		}elseif($qs[0] == "mode=cat" && $qs[1] == "action=edit" ){
+			$text = LAN_ADMIN_HELP_7;
 		}
 }
 $ns -> tablerender(LAN_ADMIN_HELP_0, $text);
